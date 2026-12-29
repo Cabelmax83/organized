@@ -1,18 +1,29 @@
-import pygame, math
-from lumen.modules.graphics.animation import Animation
-from lumen.modules.settings import animations_folder, clock
-pygame.init()
+import pygame
+
+from lumen.config import ANIMATIONS_DIR, ANIMATION_SPECS
+from lumen.graphics.animation import load_animations
+
+
+def _direction_from_move(move):
+    if move.x == 0 and move.y == 0:
+        return None
+    horizontal = "east" if move.x > 0 else "west" if move.x < 0 else ""
+    vertical = "south" if move.y > 0 else "north" if move.y < 0 else ""
+    if horizontal and vertical:
+        return f"{vertical}_{horizontal}"
+    return horizontal or vertical
+
 
 class Player():
     def __init__(self, spriteWidth, spriteHeight):
-        # Create a hierarchy for the animations
-        self.playerAnimations = Animation(animations_folder, spriteWidth, spriteHeight)
+        self.animations = load_animations(
+            ANIMATIONS_DIR, spriteWidth, spriteHeight, ANIMATION_SPECS
+        )
 
         # Manage the player variables
         self.x = 100
         self.y = 200
         self.speed = 350
-        self.spriteWidth, self.spriteHeight = spriteWidth, spriteHeight
         self.spriteWidth, self.spriteHeight = spriteWidth, spriteHeight
         self.spriteWidthAdjusted, self.spriteHeightAdjusted = 32, 18
         self.rect = pygame.Rect(
@@ -21,43 +32,25 @@ class Player():
             self.spriteWidthAdjusted,
             self.spriteHeightAdjusted
         )
-        self.currentAnimation = 'IDLE'
-        self.animationCount = 0
-        self.direction = 4
+        self.currentAnimation = "idle"
+        self.direction = "south"
+        self.clip = self.animations["idle"][self.direction]
+        self.image = self.clip.image
         self.isHoldingLantern = False
 
-    def UpdatePlayer(self, dt, tmxData, collisions):
-        # Variables de Map
-        self.mapTmx = tmxData
-        self.mapWidth = self.mapTmx.width * self.mapTmx.tilewidth
-        self.mapHeight = self.mapTmx.height * self.mapTmx.tileheight
-        # Update player direction
-        keyboardKeys = pygame.key.get_pressed()
-        self.dy = keyboardKeys[pygame.K_s] - keyboardKeys[pygame.K_z]
-        self.dx = keyboardKeys[pygame.K_d] - keyboardKeys[pygame.K_q]
-        self.directions = {
-            (1, 0): 0,    # Right
-            (1, -1): 2,   # Up-Right
-            (0, -1): 1,   # Up
-            (-1, -1): 3,  # Up-Left
-            (-1, 0): 7,   # Left
-            (-1, 1): 6,   # Down-Left
-            (0, 1): 4,    # Down
-            (1, 1): 5     # Down-Right
-        }  
+    def UpdatePlayer(self, dt, tmxData, collisions, move):
+        self.dx = move.x
+        self.dy = move.y
 
-        # Update player animation and current state
-        if self.dx != 0 or self.dy != 0:
-            self.direction = self.directions[(self.dx, self.dy)]
-            self.currentAnimation = 'run'
-            lenght = math.sqrt(self.dx**2 + self.dy**2)
-            self.dx /= lenght
-            self.dy /= lenght
+        # Update player direction and animation state
+        direction = _direction_from_move(move)
+        if direction is not None:
+            self.direction = direction
+            self.currentAnimation = "run"
         elif self.isHoldingLantern:
-            self.currentAnimation = 'lantern_taking'
+            self.currentAnimation = "lantern_taking"
         else:
-            self.currentAnimation = 'idle'
-
+            self.currentAnimation = "idle"
 
         # Update the player Y-sorting
         self.sort_y = self.y + self.spriteHeight
@@ -88,22 +81,15 @@ class Player():
         self.rect.x = round(self.x + 26)
         self.rect.y = round(self.y + 56)
 
-        # Increasing and resetting the animationCount
-        self.animationCount += 10*dt
-        self.sprite = self.playerAnimations.animationList[self.currentAnimation]['Animations'][self.direction]['AnimationFrames']
-        if self.animationCount >= len(self.sprite):
-            self.animationCount = 0
-         # Player image
-        self.image = self.sprite[math.floor(self.animationCount)]
+        # Advance the current animation and pick its frame
+        self.clip = self.animations[self.currentAnimation][self.direction]
+        self.clip.update(dt)
+        self.image = self.clip.image
 
     def LanternEquiping(self):
         # Catch when the player wants to take the lantern
-        if self.isHoldingLantern:
-            self.isHoldingLantern = False
-        else:
-            self.isHoldingLantern = True
-
+        self.isHoldingLantern = not self.isHoldingLantern
 
     def DrawPlayer(self, screen, camera):
-        self.image, self.position = camera.Apply((self.x,self.y), self.image)
+        self.image, self.position = camera.Apply((self.x, self.y), self.image)
         screen.blit(self.image, self.position)
