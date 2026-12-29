@@ -10,16 +10,16 @@ Boucle de jeu à viser (30 secondes) : trouver la lanterne, traverser la forêt,
 - [x] Étape 1 — Sécuriser l'existant (scripts Git + commit initial)
 - [x] Étape 2 — Documentation minimale
 - [x] Étape 3 — Carte autonome (tuiles dans `lumen/assets`)
-- [ ] Étape 4 — Socle : config, assets, input, graphismes
+- [x] Étape 4 — Socle : config, assets, input, graphismes
 - [x] Étape 5 — Monde : tilemap, collisions, renderer
-- [ ] Étape 6 — Joueur, lanterne, boucle de jeu
+- [x] Étape 6 — Joueur, lanterne, boucle de jeu
 - [ ] Étape 7 — Nettoyage et tests
 
 ## P0 — Fondations jouables
 
 - [ ] Corriger les ombres dans `map.py` *(repris de l'ancien `progression.txt`)*
 - [x] Unifier l'échelle : supprimer `mapScaling`, le zoom vit dans la caméra
-- [ ] Charger toutes les frames de `lantern_taking` et lire l'animation en one-shot
+- [x] Charger toutes les frames de `lantern_taking` et lire l'animation en one-shot
 - [x] Rendre le calque `collisions` insensible à la casse
 - [x] Rendre la carte active autonome (tilesets dans son dossier)
 
@@ -32,10 +32,10 @@ Boucle de jeu à viser (30 secondes) : trouver la lanterne, traverser la forêt,
 
 ## P2 — Architecture et confort
 
-- [ ] Séparer les données de la carte, les collisions et le rendu
-- [ ] Sortir les entrées, le dessin et la lanterne du joueur
-- [ ] Ajouter `game.py` et `__main__.py` (`python -m lumen`)
-- [ ] Lissage caméra basé sur `dt`, `dt` borné
+- [x] Séparer les données de la carte, les collisions et le rendu
+- [x] Sortir les entrées, le dessin et la lanterne du joueur
+- [x] Ajouter `game.py` et `__main__.py` (`python -m lumen`)
+- [x] Lissage caméra basé sur `dt`, `dt` borné
 - [ ] Sauvegarde
 - [ ] Menus et options
 

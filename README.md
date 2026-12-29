@@ -20,6 +20,14 @@ py -3.12 -m venv .venv
 
 ## Lancement
 
+Depuis la racine du projet :
+
+```powershell
+.venv\Scripts\python.exe -m lumen
+```
+
+Le lancement direct reste possible :
+
 ```powershell
 .venv\Scripts\python.exe lumen\main.py
 ```

@@ -1,3 +1,4 @@
+"""Le joueur : position, déplacement, collisions et animation."""
 import pygame
 
 from lumen.config import (
@@ -11,7 +12,10 @@ from lumen.config import (
     PLAYER_SPEED,
     PLAYER_START_X,
     PLAYER_START_Y,
+    SPRITE_HEIGHT,
+    SPRITE_WIDTH,
 )
+from lumen.entities.lantern import Lantern
 from lumen.graphics.animation import load_animations
 from lumen.world.collision import resolve_move
 
@@ -26,16 +30,18 @@ def _direction_from_move(move):
     return horizontal or vertical
 
 
-class Player():
-    def __init__(self, spriteWidth, spriteHeight):
+class Player:
+    def __init__(self, sprite_width=SPRITE_WIDTH, sprite_height=SPRITE_HEIGHT):
         self.animations = load_animations(
-            ANIMATIONS_DIR, spriteWidth, spriteHeight, ANIMATION_SPECS
+            ANIMATIONS_DIR, sprite_width, sprite_height, ANIMATION_SPECS
         )
+        self.lantern = Lantern()
 
         self.x = PLAYER_START_X
         self.y = PLAYER_START_Y
         self.speed = PLAYER_SPEED
-        self.spriteWidth, self.spriteHeight = spriteWidth, spriteHeight
+        self.sprite_width = sprite_width
+        self.sprite_height = sprite_height
         self.render_scale = PLAYER_RENDER_SCALE
         self.rect = pygame.Rect(
             round(self.x + PLAYER_HITBOX_OFFSET_X),
@@ -43,29 +49,34 @@ class Player():
             PLAYER_HITBOX_WIDTH,
             PLAYER_HITBOX_HEIGHT,
         )
-        self.currentAnimation = "idle"
+        self.current_animation = "idle"
         self.direction = "south"
         self.clip = self.animations["idle"][self.direction]
         self.image = self.clip.image
-        self.isHoldingLantern = False
+        self.sort_y = self.y + self.sprite_height * self.render_scale
 
-    def UpdatePlayer(self, dt, collisions, move):
-        dx = move.x
-        dy = move.y
+    @property
+    def center(self) -> pygame.Vector2:
+        """Point monde sur lequel la caméra se centre."""
+        return pygame.Vector2(
+            self.x + self.sprite_width * self.render_scale / 2,
+            self.y + self.sprite_height * self.render_scale / 2,
+        )
 
+    def update(self, dt, collisions, move):
         direction = _direction_from_move(move)
         if direction is not None:
             self.direction = direction
-            self.currentAnimation = "run"
-        elif self.isHoldingLantern:
-            self.currentAnimation = "lantern_taking"
+            self.current_animation = "run"
+        elif self.lantern.equipped:
+            self.current_animation = "lantern_taking"
         else:
-            self.currentAnimation = "idle"
+            self.current_animation = "idle"
 
-        self.sort_y = self.y + self.spriteHeight * self.render_scale
+        self.sort_y = self.y + self.sprite_height * self.render_scale
 
-        move_x = dx * self.speed * dt
-        move_y = dy * self.speed * dt
+        move_x = move.x * self.speed * dt
+        move_y = move.y * self.speed * dt
         move_x, move_y = resolve_move(self.rect, move_x, move_y, collisions)
 
         self.x += move_x
@@ -73,9 +84,12 @@ class Player():
         self.rect.x = round(self.x + PLAYER_HITBOX_OFFSET_X)
         self.rect.y = round(self.y + PLAYER_HITBOX_OFFSET_Y)
 
-        self.clip = self.animations[self.currentAnimation][self.direction]
+        self.clip = self.animations[self.current_animation][self.direction]
         self.clip.update(dt)
         self.image = self.clip.image
 
-    def LanternEquiping(self):
-        self.isHoldingLantern = not self.isHoldingLantern
+    def toggle_lantern(self):
+        """Prend ou range la lanterne ; rejoue la prise si on la reprend."""
+        if self.lantern.toggle():
+            for clip in self.animations["lantern_taking"].values():
+                clip.reset()
