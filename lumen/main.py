@@ -6,7 +6,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import pygame
 
 from lumen.config import (
+    CAMERA_ZOOM,
     FPS,
+    PLAYER_RENDER_SCALE,
     PROTOTYPE_MAP,
     SCREEN_HEIGHT,
     SCREEN_WIDTH,
@@ -16,15 +18,17 @@ from lumen.config import (
 from lumen.graphics.camera import Camera
 from lumen.input import read_intent
 from lumen.modules.entities.player import Player
-from lumen.modules.world.map import Map
+from lumen.world.renderer import Renderer
+from lumen.world.tilemap import Tilemap
 
 pygame.init()
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 clock = pygame.time.Clock()
 
-camera = Camera(SCREEN_WIDTH, SCREEN_HEIGHT)
+tilemap = Tilemap(PROTOTYPE_MAP)
+camera = Camera(SCREEN_WIDTH, SCREEN_HEIGHT, CAMERA_ZOOM)
+renderer = Renderer(tilemap)
 hero = Player(SPRITE_WIDTH, SPRITE_HEIGHT)
-game_map = Map(PROTOTYPE_MAP)
 
 gameRunning = True
 while gameRunning:
@@ -39,22 +43,17 @@ while gameRunning:
     if intent.toggle_lantern:
         hero.LanternEquiping()
 
+    hero.UpdatePlayer(dt, tilemap.collisions, intent.move)
+
+    target = pygame.Vector2(
+        hero.x + hero.spriteWidth * PLAYER_RENDER_SCALE / 2,
+        hero.y + hero.spriteHeight * PLAYER_RENDER_SCALE / 2,
+    )
+    camera.update(target, dt, (tilemap.width, tilemap.height))
+
     screen.fill((0, 0, 0))
-
-    # Update the player
-    hero.UpdatePlayer(dt, game_map.tmxData, game_map.collisions, intent.move)
-
-    # Update the camera
-    camera.UpdateCamera(hero)
-
-    # Draw the map
-    game_map.DrawMap(screen, camera, hero)
-
-    # Draw the map collisions for debug
-    # game_map.DrawCollisions(screen, camera)
-
-    # Draw the player
-    hero.DrawPlayer(screen, camera)
+    renderer.draw(screen, camera, [hero])
+    # renderer.draw_collisions(screen, camera)
 
     pygame.display.flip()
 

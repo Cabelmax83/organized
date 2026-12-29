@@ -1,7 +1,19 @@
 import pygame
 
-from lumen.config import ANIMATIONS_DIR, ANIMATION_SPECS
+from lumen.config import (
+    ANIMATIONS_DIR,
+    ANIMATION_SPECS,
+    PLAYER_HITBOX_HEIGHT,
+    PLAYER_HITBOX_OFFSET_X,
+    PLAYER_HITBOX_OFFSET_Y,
+    PLAYER_HITBOX_WIDTH,
+    PLAYER_RENDER_SCALE,
+    PLAYER_SPEED,
+    PLAYER_START_X,
+    PLAYER_START_Y,
+)
 from lumen.graphics.animation import load_animations
+from lumen.world.collision import resolve_move
 
 
 def _direction_from_move(move):
@@ -20,17 +32,16 @@ class Player():
             ANIMATIONS_DIR, spriteWidth, spriteHeight, ANIMATION_SPECS
         )
 
-        # Manage the player variables
-        self.x = 100
-        self.y = 200
-        self.speed = 350
+        self.x = PLAYER_START_X
+        self.y = PLAYER_START_Y
+        self.speed = PLAYER_SPEED
         self.spriteWidth, self.spriteHeight = spriteWidth, spriteHeight
-        self.spriteWidthAdjusted, self.spriteHeightAdjusted = 32, 18
+        self.render_scale = PLAYER_RENDER_SCALE
         self.rect = pygame.Rect(
-            self.x + 26,
-            self.y + 56,
-            self.spriteWidthAdjusted,
-            self.spriteHeightAdjusted
+            round(self.x + PLAYER_HITBOX_OFFSET_X),
+            round(self.y + PLAYER_HITBOX_OFFSET_Y),
+            PLAYER_HITBOX_WIDTH,
+            PLAYER_HITBOX_HEIGHT,
         )
         self.currentAnimation = "idle"
         self.direction = "south"
@@ -38,11 +49,10 @@ class Player():
         self.image = self.clip.image
         self.isHoldingLantern = False
 
-    def UpdatePlayer(self, dt, tmxData, collisions, move):
-        self.dx = move.x
-        self.dy = move.y
+    def UpdatePlayer(self, dt, collisions, move):
+        dx = move.x
+        dy = move.y
 
-        # Update player direction and animation state
         direction = _direction_from_move(move)
         if direction is not None:
             self.direction = direction
@@ -52,44 +62,20 @@ class Player():
         else:
             self.currentAnimation = "idle"
 
-        # Update the player Y-sorting
-        self.sort_y = self.y + self.spriteHeight
+        self.sort_y = self.y + self.spriteHeight * self.render_scale
 
-        # Verifying the player collisions
-        self.moveX = self.dx * self.speed * dt
-        self.moveY = self.dy * self.speed * dt
-        predictedRect = self.rect.copy()
-        predictedRect.x += round(self.moveX)
+        move_x = dx * self.speed * dt
+        move_y = dy * self.speed * dt
+        move_x, move_y = resolve_move(self.rect, move_x, move_y, collisions)
 
-        for rect in collisions:
-            if predictedRect.colliderect(rect):
-                self.moveX = 0
-                break
+        self.x += move_x
+        self.y += move_y
+        self.rect.x = round(self.x + PLAYER_HITBOX_OFFSET_X)
+        self.rect.y = round(self.y + PLAYER_HITBOX_OFFSET_Y)
 
-        predictedRect = self.rect.copy()
-        predictedRect.y += round(self.moveY)
-
-        for rect in collisions:
-            if predictedRect.colliderect(rect):
-                self.moveY = 0
-                break
-
-        # Update the player position
-        self.x += self.moveX
-        self.y += self.moveY
-
-        self.rect.x = round(self.x + 26)
-        self.rect.y = round(self.y + 56)
-
-        # Advance the current animation and pick its frame
         self.clip = self.animations[self.currentAnimation][self.direction]
         self.clip.update(dt)
         self.image = self.clip.image
 
     def LanternEquiping(self):
-        # Catch when the player wants to take the lantern
         self.isHoldingLantern = not self.isHoldingLantern
-
-    def DrawPlayer(self, screen, camera):
-        self.image, self.position = camera.Apply((self.x, self.y), self.image)
-        screen.blit(self.image, self.position)

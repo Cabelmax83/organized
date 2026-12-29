@@ -1,42 +1,51 @@
+"""Caméra : suivi lissé, bornes du monde et conversion monde → écran."""
+import math
+
 import pygame
 
-class Camera():
-    def __init__(self, width, height):
-        self.x = 0; self.y = 0
-        self.width, self.height = width, height
-        self.offset = pygame.Vector2(self.x, self.y)
-        self.zoom = 1.4
-        self.center = pygame.Vector2(self.width/2, self.height/2)
-        self.smoothness = 0.10
 
-    def UpdateCamera(self, target):
-        # Center the camera and update it with smoothness
-        self.targetX = target.x - self.width / (2.2*self.zoom)
-        self.targetY = target.y - self.height / (2.2*self.zoom)
-        self.offset.x = self.offset.x + (self.targetX - self.offset.x) * self.smoothness
-        self.offset.y = self.offset.y + (self.targetY - self.offset.y) * self.smoothness
+class Camera:
+    def __init__(self, width, height, zoom, smoothing=6.3):
+        self.width = width
+        self.height = height
+        self.zoom = zoom
+        self.smoothing = smoothing
+        self.offset = pygame.Vector2(0.0, 0.0)
 
-    def Apply(self, position, image=None):
-        # Manage the apply method for rects
-        if isinstance(position, pygame.Rect):
-            relativePosition = pygame.Vector2(position.topleft) - self.offset
-            screenPosition = relativePosition * self.zoom
+    def update(self, target, dt, world_size=None):
+        """Centre la caméra sur target (point monde) et la borne au monde."""
+        view_width = self.width / self.zoom
+        view_height = self.height / self.zoom
 
-            return pygame.Rect(
-                int(screenPosition.x),
-                int(screenPosition.y),
-                int(position.width * self.zoom),
-                int(position.height * self.zoom)
-            )
-        relativePosition = pygame.Vector2(position) - self.offset
-        screenPosition = relativePosition * self.zoom
-        if image != None:
-            newSize = (
-                    int(image.get_width() * self.zoom),
-                    int(image.get_height() * self.zoom) 
-                )
+        target_x = target.x - view_width / 2
+        target_y = target.y - view_height / 2
 
-            image = pygame.transform.scale(image, newSize)  
-            return image, screenPosition
-        
-        return screenPosition   
+        max_x = 0.0
+        max_y = 0.0
+        if world_size is not None:
+            max_x = max(0.0, world_size[0] - view_width)
+            max_y = max(0.0, world_size[1] - view_height)
+            target_x = min(max(target_x, 0.0), max_x)
+            target_y = min(max(target_y, 0.0), max_y)
+
+        blend = 1.0 - math.exp(-self.smoothing * dt)
+        self.offset.x += (target_x - self.offset.x) * blend
+        self.offset.y += (target_y - self.offset.y) * blend
+
+        if world_size is not None:
+            self.offset.x = min(max(self.offset.x, 0.0), max_x)
+            self.offset.y = min(max(self.offset.y, 0.0), max_y)
+
+    def world_to_screen(self, position):
+        """Convertit un point monde en coordonnées écran (sans redimensionner)."""
+        return (pygame.Vector2(position) - self.offset) * self.zoom
+
+    def rect_to_screen(self, rect):
+        """Convertit un rectangle monde en rectangle écran."""
+        position = self.world_to_screen(rect.topleft)
+        return pygame.Rect(
+            round(position.x),
+            round(position.y),
+            max(1, round(rect.width * self.zoom)),
+            max(1, round(rect.height * self.zoom)),
+        )
