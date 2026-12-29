@@ -53,7 +53,6 @@ class Player:
         self.direction = "south"
         self.clip = self.animations["idle"][self.direction]
         self.image = self.clip.image
-        self.sort_y = self.y + self.sprite_height * self.render_scale
 
     @property
     def center(self) -> pygame.Vector2:
@@ -62,6 +61,11 @@ class Player:
             self.x + self.sprite_width * self.render_scale / 2,
             self.y + self.sprite_height * self.render_scale / 2,
         )
+
+    @property
+    def sort_y(self) -> float:
+        """Ordonne le joueur parmi les props (bas du sprite en monde)."""
+        return self.y + self.sprite_height * self.render_scale
 
     def update(self, dt, collisions, move):
         direction = _direction_from_move(move)
@@ -72,8 +76,6 @@ class Player:
             self.current_animation = "lantern_taking"
         else:
             self.current_animation = "idle"
-
-        self.sort_y = self.y + self.sprite_height * self.render_scale
 
         move_x = move.x * self.speed * dt
         move_y = move.y * self.speed * dt

@@ -40,18 +40,40 @@ Le lancement direct reste possible :
 | Prendre / ranger la lanterne | F |
 | Quitter | Fermer la fenêtre |
 
+## Tests
+
+Depuis la racine du projet, avec l'environnement du projet :
+
+```powershell
+.venv\Scripts\python.exe -m unittest -v
+```
+
+Les tests utilisent `unittest` (bibliothèque standard) et forcent un affichage factice (`SDL_VIDEODRIVER=dummy`) : aucune fenêtre ne s'ouvre.
+
 ## Structure
 
 ```text
 LUMEN---WORK/
 ├─ lumen/            code du jeu et assets chargés à l'exécution
-├─ documentation/    feuille de route et documentation
+│  ├─ config.py      constantes, chemins, réglages d'animation
+│  ├─ assets.py      accès aux fichiers et cache d'images
+│  ├─ input.py       clavier → intentions (déplacement, lanterne)
+│  ├─ graphics/      planches, animations, caméra
+│  ├─ world/         carte Tiled, collisions, rendu
+│  ├─ entities/      joueur, lanterne
+│  ├─ game.py        boucle de jeu (python -m lumen)
+│  └─ assets/        animations et cartes
+├─ tests/            tests automatisés
+├─ documentation/    feuille de route, architecture, assets, crédits
 ├─ tiled_projects/   atelier Tiled pour éditer les cartes
 ├─ github/           scripts de synchronisation Git
 ├─ requirements.txt  dépendances Python
 └─ README.md
 ```
 
-## Feuille de route
+## Documentation
 
-Voir [documentation/ROADMAP.md](documentation/ROADMAP.md).
+- [Feuille de route](documentation/ROADMAP.md)
+- [Architecture](documentation/ARCHITECTURE.md)
+- [Assets](documentation/ASSETS.md)
+- [Crédits](documentation/CREDITS.md)
