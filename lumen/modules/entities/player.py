@@ -1,6 +1,6 @@
 import pygame, math
-from animation import Animation
-from settings import animations_folder, clock
+from lumen.modules.graphics.animation import Animation
+from lumen.modules.backend.settings import animations_folder, clock
 pygame.init()
 
 class Player():

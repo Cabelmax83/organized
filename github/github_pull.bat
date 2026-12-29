@@ -1,7 +1,7 @@
 @echo off
 title LUMEN - GitHub Pull
 
-cd /d "%~dp0"
+cd /d "%~dp0.."
 
 echo ========================================
 echo       LUMEN - GITHUB PULL

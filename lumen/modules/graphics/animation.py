@@ -1,5 +1,5 @@
 import pygame
-from spriteSheetCutter import SpriteSheetCutter
+from lumen.modules.graphics.spriteSheetCutter import SpriteSheetCutter
 from pathlib import Path
 
 

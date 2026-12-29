@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="35" height="29" tilewidth="16" tileheight="16" infinite="0" nextlayerid="5" nextobjectid="12">
- <tileset firstgid="1" source="../../tiled_projects/PROTOTYPE_TILED_FILES/Tileset.tsx"/>
- <tileset firstgid="121" source="../../tiled_projects/PROTOTYPE_TILED_FILES/Decorations.tsx"/>
+ <tileset firstgid="1" source="../../../tiled_projects/PROTOTYPE_TILED_FILES/Tileset.tsx"/>
+ <tileset firstgid="121" source="../../../tiled_projects/PROTOTYPE_TILED_FILES/Decorations.tsx"/>
  <layer id="1" name="GROUND" width="35" height="29">
   <data encoding="csv">
 7,7,7,7,7,7,7,7,7,7,7,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,
