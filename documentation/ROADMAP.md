@@ -8,8 +8,8 @@ Boucle de jeu à viser (30 secondes) : trouver la lanterne, traverser la forêt,
 ## En cours — organisation du code (option B)
 
 - [x] Étape 1 — Sécuriser l'existant (scripts Git + commit initial)
-- [ ] Étape 2 — Documentation minimale
-- [ ] Étape 3 — Carte autonome (tuiles dans `lumen/assets`)
+- [x] Étape 2 — Documentation minimale
+- [x] Étape 3 — Carte autonome (tuiles dans `lumen/assets`)
 - [ ] Étape 4 — Socle : config, assets, input, graphismes
 - [ ] Étape 5 — Monde : tilemap, collisions, renderer
 - [ ] Étape 6 — Joueur, lanterne, boucle de jeu
@@ -21,7 +21,7 @@ Boucle de jeu à viser (30 secondes) : trouver la lanterne, traverser la forêt,
 - [ ] Unifier l'échelle : supprimer `mapScaling`, le zoom vit dans la caméra
 - [ ] Charger toutes les frames de `lantern_taking` et lire l'animation en one-shot
 - [ ] Rendre le calque `collisions` insensible à la casse
-- [ ] Rendre la carte active autonome (tilesets dans son dossier)
+- [x] Rendre la carte active autonome (tilesets dans son dossier)
 
 ## P1 — Lisibilité du monde
 

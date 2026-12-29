@@ -5,7 +5,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import pygame
 from lumen.modules.graphics.animation import Animation
-from lumen.modules.backend.settings import clock, maps_folder, maps_folder_placeholder
+from lumen.modules.settings import clock, maps_folder, maps_folder_placeholder
 from lumen.modules.entities.player import Player
 from lumen.modules.world.map import Map
 from lumen.modules.graphics.camera import Camera
@@ -20,7 +20,7 @@ camera = Camera(800, 600)
 hero = Player(84, 84)
 
 # Import the map
-map = Map(maps_folder / "MAP_PROTOTYPE.tmx")
+map = Map(maps_folder / "prototype" / "prototype.tmx")
 
 gameRunning = True
 while gameRunning:
